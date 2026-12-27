@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendWise — Smart Expense &amp; Budget Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --pri: #0d9488;
+      --pri-2: #2563eb;
+      --grad: linear-gradient(135deg, #0d9488, #2563eb);
+      --good: #059669;
+      --good-soft: #ecfdf5;
+      --bad: #e11d48;
+      --bad-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070b14;
+      --card: #101726;
+      --card-2: #172136;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.18);
+      --pri: #2dd4bf;
+      --pri-2: #60a5fa;
+      --grad: linear-gradient(135deg, #14b8a6, #3b82f6);
+      --good: #34d399;
+      --good-soft: rgba(16, 185, 129, 0.14);
+      --bad: #fb7185;
+      --bad-soft: rgba(244, 63, 94, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font: 15px/1.55 "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #appView {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .app-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 12px 16px;
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+    }
+
+    .head-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-inline-end: auto;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488, #2563eb);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .head-brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.1; }
+    .head-brand small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+    input, select, button, .btn-link {
+      font: inherit;
+      font-size: 14.5px;
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--card);
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--pri);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    button, .btn-link {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    button:hover:not(:disabled), .btn-link:hover { background: var(--card-2); }
+
+    .pri {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.26);
+    }
+    .pri:hover:not(:disabled) { background: var(--grad); filter: brightness(1.07); transform: translateY(-1px); }
+
+    .btn-sm { min-height: 35px; padding: 4px 11px; font-size: 13.5px; border-radius: 9px; }
+    .btn-bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+
+    /* Hero Budget Jar Card */
+    .hero {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.45), transparent 48%),
+        radial-gradient(circle at 88% 80%, rgba(37, 99, 235, 0.42), transparent 48%),
+        linear-gradient(135deg, #071923 0%, #0d2b36 55%, #0b1c36 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 30px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-copy p:first-child { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; color: #5eead4; font-weight: 700; }
+    .hero-copy strong { display: block; font-size: clamp(2.4rem, 7vw, 4.1rem); line-height: 1.08; font-weight: 800; letter-spacing: -1.4px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+    .hero-copy p:last-child { font-size: 0.96rem; color: rgba(226, 232, 240, 0.82); }
+
+    .jar {
+      width: 118px;
+      height: 148px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-top-width: 10px;
+      border-radius: 18px 18px 34px 34px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    #fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      background: rgba(52, 211, 153, 0.25);
+      border-top: 2px solid rgba(110, 231, 183, 0.65);
+      transition: height 0.55s ease;
+    }
+
+    #fill i {
+      position: absolute;
+      font: 700 10px/1 Arial, sans-serif;
+      font-style: normal;
+      text-align: center;
+      color: #064e3b;
+    }
+    #fill .coin {
+      width: 22px;
+      height: 22px;
+      line-height: 18px;
+      border-radius: 50%;
+      background: #fde047;
+      border: 2px solid #b45309;
+    }
+    #fill .note {
+      width: 44px;
+      height: 20px;
+      line-height: 16px;
+      background: #a7f3d0;
+      border: 1.5px solid #047857;
+      border-radius: 3px;
+    }
+
+    #jarpct {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: 3px;
+      background: var(--grad);
+    }
+    .stat-card small { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .stat-card b { display: block; font-size: 1.65rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--amber); }
+
+    .two-col {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+    }
+
+    form.stack { display: grid; gap: 11px; }
+    .bar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grow { margin-inline-end: auto; }
+
+    progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+      accent-color: #0d9488;
+    }
+
+    #donut {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      margin: 14px auto;
+      -webkit-mask: radial-gradient(transparent 56%, #000 57%);
+      mask: radial-gradient(transparent 56%, #000 57%);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .row:last-child { border-bottom: none; }
+    .row > div:first-child { flex: 1; min-width: 160px; }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--card-2);
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      inset-inline-end: 22px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 600;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+      z-index: 999;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hidden, [hidden] { display: none !important; }
+
+    @media (max-width: 880px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main id="appView">
+    <header class="app-head">
+      <a class="head-brand" href="index.html" title="Back to welcome page">
+        <div class="brand-mark">SW</div>
+        <div>
+          <h1>SpendWise</h1>
+          <small>Smart Expense &amp; Budget Tracker</small>
+        </div>
+      </a>
+      <a id="introBtn" class="btn-link btn-sm" href="index.html">🏠 Intro</a>
+      <select id="month" aria-label="Month"></select>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ur">اردو</option>
+        <option value="te">తెలుగు</option>
+      </select>
+      <button id="theme" class="btn-sm" type="button">🌙 Dark</button>
+      <button id="csv" class="btn-sm" type="button">⬇ CSV</button>
+      <button id="reset" class="btn-sm" type="button">↻ Reset</button>
+    </header>
+
+    <!-- Hero Budget Jar -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p id="hlabel">You can spend this much today</p>
+        <strong id="hero">₹0</strong>
+        <p id="hline">“Save today, be free tomorrow.”</p>
+      </div>
+      <div class="jar" role="img" aria-label="Budget jar">
+        <div id="fill"></div>
+        <span id="jarpct">100%</span>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="stats-grid" id="stats"></section>
+
+    <!-- Monthly Budget Bar -->
+    <section class="card">
+      <form id="bform" class="bar-row">
+        <b class="grow" id="mbLbl">Monthly budget ₹</b>
+        <input id="budget" type="number" min="100" required style="width:140px;" />
+        <button id="updBtn" class="pri btn-sm" type="submit">Update limit</button>
+      </form>
+      <progress id="prog" max="100"></progress>
+      <p id="status" style="font-weight:600;font-size:0.9rem;"></p>
+    </section>
+
+    <!-- Add Form + Analytics Donut -->
+    <section class="two-col">
+      <div class="card">
+        <form id="form" class="stack">
+          <h2 id="ftitle" style="font-size:1.1rem;font-weight:800;">Add transaction</h2>
+          <select id="type" aria-label="Type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <input id="title" placeholder="Description" maxlength="60" required />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount ₹" required />
+            <input id="date" type="date" required />
+          </div>
+          <select id="cat" aria-label="Category"></select>
+          <input id="note" placeholder="Note (optional)" maxlength="100" />
+          <button class="pri" id="saveBtn" type="submit">Save</button>
+          <button type="button" id="cancel" hidden>Cancel edit</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="bar-row" style="margin-bottom:4px;">
+          <h2 id="brkTitle" class="grow" style="font-size:1.1rem;font-weight:800;">Spending breakdown</h2>
+          <span class="cat-pill" id="compare">Savings rate: 0%</span>
+        </div>
+        <div id="donut"></div>
+        <div id="legend"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <div class="bar-row" style="margin-bottom:10px;">
+        <h2 id="histTitle" class="grow" style="font-size:1.1rem;font-weight:800;">History</h2>
+        <input id="q" type="search" placeholder="Search" style="width:190px;" />
+        <select id="ftype">
+          <option value="">All types</option>
+          <option value="expense">Expenses</option>
+          <option value="income">Income</option>
+        </select>
+        <select id="fcat"></select>
+        <button id="clear" class="btn-bad btn-sm" type="button">Clear all</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <footer class="app-footer">
+      SpendWise · Modern Teal &amp; Slate Edition · Multi-Language (Private localStorage)
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const KEY = "spendwise_state_v1";
+      const LANGS = ["en", "hi", "ur", "te"];
+
+      const D = {
+        intro: ["🏠 Intro", "🏠 होम", "🏠 شروع", "🏠 హోమ్"],
+        dark: ["🌙 Dark", "🌙 डार्क", "🌙 ڈارک", "🌙 డార్క్"],
+        light: ["☀️ Light", "☀️ लाइट", "☀️ لائٹ", "☀️ లైట్"],
+        csv: ["⬇ CSV", "⬇ CSV", "⬇ CSV", "⬇ CSV"],
+        reset: ["↻ Reset", "↻ रीसेट", "↻ ری سیٹ", "↻ రీసెట్"],
+        mb: ["Monthly budget ₹", "महीने का बजट ₹", "ماہانہ بجٹ ₹", "నెల బడ్జెట్ ₹"],
+        upd: ["Update limit", "सीमा बदलें", "حد بدلیں", "పరిమితి మార్చండి"],
+        add: ["Add transaction", "लेन-देन जोड़ें", "لین دین شامل کریں", "లావాదేవీ జోడించండి"],
+        edt: ["Edit transaction", "लेन-देन बदलें", "لین دین میں ترمیم", "లావాదేవీ సవరించండి"],
+        expense: ["Expense", "खर्च", "خرچ", "ఖర్చు"],
+        income: ["Income", "आय", "آمدنی", "ఆదాయం"],
+        desc: ["Description", "विवरण", "تفصیل", "వివరణ"],
+        amt: ["Amount ₹", "रकम ₹", "رقم ₹", "మొత్తం ₹"],
+        note: ["Note (optional)", "नोट (वैकल्पिक)", "نوٹ (اختیاری)", "గమనిక (ఐచ్ఛికం)"],
+        save: ["Save", "सेव करें", "محفوظ کریں", "సేవ్ చేయండి"],
+        cancel: ["Cancel edit", "रद्द करें", "منسوخ کریں", "రద్దు చేయండి"],
+        brk: ["Spending breakdown", "खर्च का हिसाब", "خرچ کی تفصیل", "ఖర్చుల విభజన"],
+        hist: ["History", "इतिहास", "تاریخچہ", "చరిత్ర"],
+        search: ["Search", "खोजें", "تلاش کریں", "వెతకండి"],
+        atype: ["All types", "सभी प्रकार", "تمام اقسام", "అన్ని రకాలు"],
+        acat: ["All categories", "सभी श्रेणियाँ", "تمام زمرے", "అన్ని వర్గాలు"],
+        amon: ["All months", "सभी महीने", "تمام مہینے", "అన్ని నెలలు"],
+        clear: ["Clear all", "सब हटाएँ", "سب مٹائیں", "అన్నీ తొలగించండి"],
+        bal: ["Net balance", "कुल बचत", "کل بقایا", "నికర నిల్వ"],
+        exps: ["Expenses", "कुल खर्च", "کل اخراجات", "మొత్తం ఖర్చులు"],
+        used: ["Budget used", "बजट इस्तेमाल", "استعمال شدہ بجٹ", "వాడిన బడ్జెట్"],
+        over: ["Over budget by {x}.", "बजट से {x} ज़्यादा खर्च।", "بجٹ سے {x} زیادہ خرچ۔", "బడ్జెట్ కంటే {x} ఎక్కువ."],
+        left: ["{x} left in budget.", "बजट में {x} बचा है।", "بجٹ میں {x} باقی ہے۔", "బడ్జెట్‌లో {x} మిగిలింది."],
+        today: ["You can spend this much today", "आज आप इतना खर्च कर सकते हैं", "آج آپ اتنا خرچ کر سکتے ہیں", "ఈ రోజు మీరు ఇంత ఖర్చు చేయవచ్చు"],
+        mleft: ["Left in this month's budget", "इस महीने के बजट में बचा", "اس مہینے کے بجٹ میں باقی", "ఈ నెల బడ్జెట్‌లో మిగిలింది"],
+        q0: ["The jar is empty. Needs first, wants later.", "जार खाली है। पहले ज़रूरत, बाद में शौक।", "جار خالی ہے۔ پہلے ضرورت، بعد میں شوق۔", "జాడీ ఖాళీ. ముందు అవసరాలు, తర్వాత కోరికలు."],
+        q1: ["Slow down. Every rupee saved helps tomorrow.", "थोड़ा रुको। हर बचा रुपया कल काम आएगा।", "ذرا رکیں۔ ہر بچایا روپیہ کل کام آئے گا۔", "కాస్త ఆగండి. ఆదా చేసిన ప్రతి రూపాయి రేపు ఉపయోగపడుతుంది."],
+        q2: ["Save today, be free tomorrow.", "आज की बचत, कल की आज़ादी।", "آج کی بچت، کل کی آزادی۔", "నేటి పొదుపు, రేపటి స్వేచ్ఛ."],
+        rate: ["Savings rate", "बचत दर", "بچت کی شرح", "పొదుపు రేటు"],
+        noexp: ["No expenses in this period.", "इस अवधि में कोई खर्च नहीं।", "اس مدت میں کوئی خرچ نہیں۔", "ఈ కాలంలో ఖర్చులు లేవు."],
+        none: ["No transactions found.", "कोई लेन-देन नहीं मिला।", "کوئی لین دین نہیں ملا۔", "లావాదేవీలు లేవు."],
+        ed: ["Edit", "बदलें", "ترمیم", "సవరించు"],
+        del: ["Delete", "हटाएँ", "حذف کریں", "తొలగించు"],
+        sure: ["Are you sure?", "क्या आप पक्के हैं?", "کیا آپ کو یقین ہے؟", "మీరు ఖచ్చితంగా ఉన్నారా?"],
+        "Food & Dining": ["Food & Dining", "खाना", "کھانا", "ఆహారం"],
+        "Transport": ["Transport", "यात्रा", "سفر", "ప్రయాణం"],
+        "Education": ["Education", "पढ़ाई", "تعلیم", "విద్య"],
+        "Bills & Recharge": ["Bills & Recharge", "बिल और रिचार्ज", "بل اور ریچارج", "బిల్లులు, రీచార్జ్"],
+        "Shopping": ["Shopping", "शॉपिंग", "خریداری", "షాపింగ్"],
+        "Entertainment": ["Entertainment", "मनोरंजन", "تفریح", "వినోదం"],
+        "Other": ["Other", "अन्य", "دیگر", "ఇతరాలు"],
+        "Allowance": ["Allowance", "जेब खर्च", "جیب خرچ", "పాకెట్ మనీ"],
+        "Stipend": ["Stipend", "स्टाइपेंड", "وظیفہ", "స్టైపెండ్"],
+        "Freelance": ["Freelance", "फ्रीलांस", "فری لانس", "ఫ్రీలాన్స్"],
+        "Scholarship": ["Scholarship", "छात्रवृत्ति", "اسکالرشپ", "స్కాలర్‌షిప్"]
+      };
+
+      let lang = "en";
+      try { lang = localStorage.getItem("sw_lang") || "en"; } catch {}
+      if (!LANGS.includes(lang)) lang = "en";
+
+      const tr = (k, x = "") => (D[k] ? D[k][Math.max(0, LANGS.indexOf(lang))] : k).replace("{x}", x);
+
+      const CATS = {
+        expense: ["Food & Dining", "Transport", "Education", "Bills & Recharge", "Shopping", "Entertainment", "Other"],
+        income: ["Allowance", "Stipend", "Freelance", "Scholarship", "Other"]
+      };
+      const COLORS = ["#f97316", "#0ea5e9", "#6366f1", "#eab308", "#ec4899", "#8b5cf6", "#64748b"];
+
+      const pad = (n) => String(n).padStart(2, "0");
+      const now = new Date();
+      const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const cur = today.slice(0, 7);
+
+      const demo = () => ({
+        budgetLimit: 10000,
+        transactions: [
+          ["income", "Monthly Allowance", 12000, "Allowance", 1],
+          ["income", "Freelance Landing Page", 3500, "Freelance", 10],
+          ["expense", "Metro & Bus Pass", 1200, "Transport", 3],
+          ["expense", "Canteen & Tea", 2150, "Food & Dining", 8],
+          ["expense", "Reference Books", 1450, "Education", 12],
+          ["expense", "Mobile Recharge", 399, "Bills & Recharge", 14],
+          ["expense", "Hackathon Registration", 500, "Education", 19],
+          ["expense", "Movie & Snacks", 680, "Entertainment", 22]
+        ].map(([type, title, amount, category, d], i) => ({
+          id: "tx-" + i, type, title, amount, category, date: `${cur}-${pad(Math.min(d, 28))}`, note: ""
+        }))
+      });
+
+      let state, editing = null, toastTimer = null;
+      try { state = JSON.parse(localStorage.getItem(KEY)); } catch {}
+      if (!state || !Array.isArray(state.transactions)) state = demo();
+
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+      const inr = (n) => (n < 0 ? "-" : "") + "₹" + Math.abs(Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      const sum = (a) => a.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const opts = (a, all) => (all ? `<option value="">${all}</option>` : "") + a.map((c) => `<option value="${esc(c)}">${esc(tr(c))}</option>`).join("");
+      const scoped = () => state.transactions.filter((t) => (t.date || "").startsWith($("month").value));
+      const shown = () => scoped()
+        .filter((t) => (!$("ftype").value || t.type === $("ftype").value) && (!$("fcat").value || t.category === $("fcat").value) && `${t.title} ${t.note} ${t.category}`.toLowerCase().includes($("q").value.trim().toLowerCase()))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      }
+
+      function months(sel) {
+        const m = [...new Set([cur, ...state.transactions.map((t) => (t.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
+        $("month").innerHTML = `<option value="">${tr("amon")}</option>` + m.map((x) => `<option value="${esc(x)}">${esc(new Date(x + "-01T00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }))}</option>`).join("");
+        $("month").value = sel === "" || m.includes(sel) ? sel : cur;
+      }
+
+      function render() {
+        months($("month").value);
+        const all = scoped();
+        const inc = sum(all.filter((t) => t.type === "income"));
+        const ex = all.filter((t) => t.type === "expense");
+        const out = sum(ex);
+
+        const bm = $("month").value || cur;
+        const spent = sum(state.transactions.filter((t) => t.type === "expense" && (t.date || "").startsWith(bm)));
+        const limit = Number(state.budgetLimit) || 10000;
+        const left = limit - spent;
+        const pct = Math.round((spent / limit) * 100);
+
+        $("stats").innerHTML = [
+          [tr("bal"), inr(inc - out), inc < out ? "bad" : "good"],
+          [tr("income"), inr(inc), "good"],
+          [tr("exps"), inr(out), "bad"],
+          [tr("used"), pct + "%", pct >= 100 ? "bad" : pct >= 80 ? "warn" : "good"]
+        ].map(([l, v, c]) => `<div class="stat-card"><small>${esc(l)}</small><b class="${c}">${esc(v)}</b></div>`).join("");
+
+        const d0 = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+        const rem = Math.max(0, Math.round((left / limit) * 100));
+        $("hlabel").textContent = tr(bm === cur ? "today" : "mleft");
+        $("hero").textContent = inr(Math.max(0, Math.floor(bm === cur ? left / Math.max(1, d0) : left)));
+        $("hline").textContent = "“" + tr(left < 0 ? "q0" : rem <= 20 ? "q1" : "q2") + "”";
+        $("fill").style.height = Math.min(rem, 100) + "%";
+        $("jarpct").textContent = rem + "%";
+
+        $("budget").value = limit;
+        $("prog").value = Math.min(pct, 100);
+        $("status").className = pct >= 100 ? "bad" : pct >= 80 ? "warn" : "good";
+        $("status").textContent = left < 0 ? tr("over", inr(-left)) : tr("left", inr(left));
+
+        const by = {};
+        ex.forEach((t) => { by[t.category] = (by[t.category] || 0) + Number(t.amount); });
+        let at = 0;
+        const parts = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([c, v]) => {
+          const color = COLORS[CATS.expense.indexOf(c)] || COLORS[6];
+          const from = at;
+          at += (v / Math.max(1, out)) * 100;
+          return { c, v, color, seg: `${color} ${from}% ${at}%` };
+        });
+
+        $("donut").style.background = parts.length ? `conic-gradient(${parts.map((p) => p.seg).join(",")})` : "var(--line)";
+        $("legend").innerHTML = parts.map((p) => `<div class="row"><div><b style="color:${p.color}">●</b> ${esc(tr(p.c))}</div><span style="font-weight:700;font-variant-numeric:tabular-nums;">${inr(p.v)} (${Math.round((p.v / out) * 100)}%)</span></div>`).join("") || `<small style="color:var(--muted);">${tr("noexp")}</small>`;
+        $("compare").textContent = `${tr("rate")}: ${inc ? Math.round(((inc - out) / inc) * 100) : 0}%`;
+
+        table();
+      }
+
+      function table() {
+        $("list").innerHTML = shown().map((t) => `
+          <div class="row">
+            <div>
+              <b>${esc(t.title)}</b><br/>
+              <small style="color:var(--muted);">${esc(t.date)} &nbsp;·&nbsp; <span class="cat-pill">${esc(tr(t.category))}</span>${t.note ? " · " + esc(t.note) : ""}</small>
+            </div>
+            <b class="${t.type === "income" ? "good" : "bad"}" style="font-variant-numeric:tabular-nums;">${t.type === "income" ? "+" : "-"}${inr(Number(t.amount))}</b>
+            <span style="display:flex;gap:6px;">
+              <button class="btn-sm" data-e="${esc(t.id)}">${tr("ed")}</button>
+              <button class="btn-sm btn-bad" data-d="${esc(t.id)}">${tr("del")}</button>
+            </span>
+          </div>
+        `).join("") || `<p style="color:var(--muted);padding:12px 0;">${tr("none")}</p>`;
+      }
+
+      const setCats = () => { $("cat").innerHTML = opts(CATS[$("type").value]); };
+
+      function clearForm() {
+        editing = null;
+        $("form").reset();
+        setCats();
+        $("date").value = today;
+        $("ftitle").textContent = tr("add");
+        $("cancel").hidden = true;
+      }
+
+      function setTheme(tName) {
+        document.documentElement.dataset.theme = tName;
+        $("theme").textContent = tr(tName === "dark" ? "light" : "dark");
+        try { localStorage.setItem("sw_theme", tName); } catch {}
+      }
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+        $("lang").value = lang;
+
+        $("introBtn").textContent = tr("intro");
+        $("csv").textContent = tr("csv");
+        $("reset").textContent = tr("reset");
+        $("mbLbl").textContent = tr("mb");
+        $("updBtn").textContent = tr("upd");
+        $("saveBtn").textContent = tr("save");
+        $("cancel").textContent = tr("cancel");
+        $("brkTitle").textContent = tr("brk");
+        $("histTitle").textContent = tr("hist");
+        $("clear").textContent = tr("clear");
+        $("type").options[0].textContent = tr("expense");
+        $("type").options[1].textContent = tr("income");
+        $("ftype").options[0].textContent = tr("atype");
+        $("ftype").options[1].textContent = tr("expense");
+        $("ftype").options[2].textContent = tr("income");
+
+        for (const [id, k] of [["title", "desc"], ["amount", "amt"], ["note", "note"], ["q", "search"]]) {
+          $(id).placeholder = tr(k);
+        }
+        $("ftitle").textContent = tr(editing ? "edt" : "add");
+
+        const prevC = $("cat").value, prevF = $("fcat").value;
+        setCats();
+        if (prevC) $("cat").value = prevC;
+        $("fcat").innerHTML = opts([...new Set([...CATS.expense, ...CATS.income])], tr("acat"));
+        $("fcat").value = prevF;
+        setTheme(document.documentElement.dataset.theme || "light");
+      }
+
+      $("form").onsubmit = (e) => {
+        e.preventDefault();
+        const tx = {
+          id: editing || "tx-" + Date.now(),
+          type: $("type").value,
+          title: $("title").value.trim(),
+          amount: Number($("amount").value),
+          date: $("date").value,
+          category: $("cat").value,
+          note: $("note").value.trim()
+        };
+        if (!tx.title) return toast("Please enter a description.");
+        const i = state.transactions.findIndex((x) => x.id === tx.id);
+        if (i < 0) state.transactions.push(tx); else state.transactions[i] = tx;
+        save(); clearForm(); months(tx.date.slice(0, 7)); render();
+        toast(i < 0 ? "✅ Transaction added!" : "✨ Transaction updated!");
+      };
+
+      $("list").onclick = (e) => {
+        const { e: ed, d } = e.target.dataset;
+        if (ed) {
+          const tx = state.transactions.find((x) => x.id === ed);
+          editing = ed;
+          $("type").value = tx.type;
+          setCats();
+          $("title").value = tx.title;
+          $("amount").value = tx.amount;
+          $("date").value = tx.date;
+          $("cat").value = tx.category;
+          $("note").value = tx.note || "";
+          $("ftitle").textContent = tr("edt");
+          $("cancel").hidden = false;
+          $("form").scrollIntoView({ behavior: "smooth" });
+        }
+        if (d && confirm(tr("sure"))) {
+          state.transactions = state.transactions.filter((x) => x.id !== d);
+          save();
+          if (editing === d) clearForm();
+          render();
+          toast("Deleted.");
+        }
+      };
+
+      $("bform").onsubmit = (e) => {
+        e.preventDefault();
+        state.budgetLimit = Math.max(100, Number($("budget").value) || 10000);
+        save(); render();
+        toast("Budget updated!");
+      };
+
+      $("type").onchange = setCats;
+      $("cancel").onclick = clearForm;
+      $("month").onchange = render;
+      $("q").oninput = $("ftype").onchange = $("fcat").onchange = table;
+
+      $("reset").onclick = () => {
+        if (!confirm(tr("sure"))) return;
+        state = demo(); save(); clearForm(); render();
+        toast("Demo data restored!");
+      };
+
+      $("clear").onclick = () => {
+        if (!confirm(tr("sure"))) return;
+        state.transactions = []; save(); clearForm(); render();
+        toast("Cleared all transactions.");
+      };
+
+      $("csv").onclick = () => {
+        const q = (v) => {
+          v = String(v ?? "");
+          if (/^[=+\-@]/.test(v)) v = "'" + v;
+          return `"${v.replace(/"/g, '""')}"`;
+        };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\ufeffDate,Type,Description,Category,Amount,Note\n" + shown().map((t) => [t.date, t.type, t.title, t.category, t.amount, t.note].map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
+        a.download = "spendwise.csv";
+        a.click();
+        toast("⬇ CSV exported!");
+      };
+
+      $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+      $("lang").onchange = (e) => {
+        lang = e.target.value;
+        try { localStorage.setItem("sw_lang", lang); } catch {}
+        applyLang(); render();
+      };
+
+      // Populate animated jar coins & ₹500 notes
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          const el = document.createElement("i");
+          const isNote = r % 3 === 1;
+          if (isNote && c > 2) continue;
+          el.className = isNote ? "note" : "coin";
+          el.textContent = isNote ? "₹500" : "₹";
+          el.style.cssText = `bottom:${r * 19}px;left:${isNote ? c * 36 + 2 : c * 22 + (r % 2) * 4}px;transform:rotate(${((r * 37 + c * 53) % 30) - 15}deg)`;
+          $("fill").append(el);
+        }
+      }
+
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("sw_theme"); } catch {}
+      setTheme(savedTheme || "light");
+      months(cur);
+      clearForm();
+      applyLang();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendWise — Every Rupee Has a Story</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font: 15px/1.55 "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 84px 20px 44px;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(16, 185, 129, 0.32), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(59, 130, 246, 0.3), transparent 44%),
+        radial-gradient(circle at 55% 90%, rgba(20, 184, 166, 0.22), transparent 46%),
+        linear-gradient(145deg, #050c12 0%, #091822 55%, #07111d 100%);
+      color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.8), transparent 76%);
+      pointer-events: none;
+    }
+
+    .land-top {
+      position: fixed;
+      top: 18px;
+      inset-inline: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .land-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488, #2563eb);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .land-lang {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font: inherit;
+      font-weight: 600;
+      min-height: 40px;
+      cursor: pointer;
+    }
+    .land-lang option { color: #0f172a; background: #fff; }
+
+    .land-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.9fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .land-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #6ee7b7;
+      margin-bottom: 16px;
+    }
+
+    .land-left h1 {
+      font-size: clamp(2.3rem, 5.2vw, 3.85rem);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .land-left p {
+      font-size: 1.05rem;
+      color: rgba(226, 232, 240, 0.82);
+      max-width: 520px;
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #10b981, #0d9488, #2563eb);
+      color: #ffffff;
+      padding: 15px 34px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.36);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .open-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    /* Interactive Calculator Card */
+    .calc-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.38);
+      display: grid;
+      gap: 10px;
+    }
+
+    .calc-card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #5eead4;
+      margin-bottom: 4px;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.94rem;
+    }
+
+    .calc-row input {
+      width: 118px;
+      text-align: right;
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font: inherit;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-height: 36px;
+    }
+    .calc-row input:focus {
+      outline: none;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
+    }
+
+    .calc-total {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-total.over {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    .land-perks {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 24px;
+    }
+
+    .perk {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: rgba(226, 232, 240, 0.8);
+    }
+    .perk b { display: block; color: #fff; margin-bottom: 3px; font-size: 0.94rem; }
+
+    @media (max-width: 880px) {
+      .land-grid { grid-template-columns: 1fr; }
+      .land-perks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="land-top">
+    <a class="land-brand" href="index.html">
+      <div class="brand-mark">SW</div>
+      <span>SpendWise</span>
+    </a>
+    <select id="landLang" class="land-lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ur">اردو</option>
+      <option value="te">తెలుగు</option>
+    </select>
+  </div>
+
+  <main class="land-grid">
+    <div class="land-left">
+      <div class="land-pill">💰 SMART BUDGET TRACKER · MULTI-LANGUAGE</div>
+      <h1 id="landTitle">Every rupee has a story. Know yours.</h1>
+      <p id="landDesc">“Small spends add up quietly. Track them, and you decide where your money goes.” SpendWise is the smart expense tracker made for students.</p>
+      <a id="openAppBtn" class="open-btn" href="spendwise.html">Open SpendWise →</a>
+    </div>
+
+    <div class="calc-card" aria-label="Interactive budget calculator">
+      <h2 id="calcTitle">Try it: your month</h2>
+      <label class="calc-row"><span id="lblPocket">Pocket money ₹</span><input id="cIn" type="number" value="10000" min="0" /></label>
+      <label class="calc-row"><span id="lblFood">Food ₹</span><input class="cx" type="number" value="3000" min="0" /></label>
+      <label class="calc-row"><span id="lblTravel">Travel ₹</span><input class="cx" type="number" value="1200" min="0" /></label>
+      <label class="calc-row"><span id="lblFun">Fun ₹</span><input class="cx" type="number" value="1500" min="0" /></label>
+      <div class="calc-total" id="calcOut" aria-live="polite">Left to save: ₹4,300</div>
+    </div>
+
+    <div class="land-perks">
+      <div class="perk"><b id="p1Title">📊 Spend with a plan</b><span id="p1Desc">Get automatic alerts at 80% and 100% of your monthly budget.</span></div>
+      <div class="perk"><b id="p2Title">🍩 See the pattern</b><span id="p2Desc">Spot your biggest expense category at a glance with charts.</span></div>
+      <div class="perk"><b id="p3Title">🔒 Private by default</b><span id="p3Desc">All transactions stay inside your browser (localStorage).</span></div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const LANGS = ["en", "hi", "ur", "te"];
+
+      const D = {
+        landTitle: ["Every rupee has a story. Know yours.", "हर रुपये की एक कहानी है। अपनी जानिए।", "ہر روپے کی ایک کہانی ہے۔ اپنی جانیے۔", "ప్రతి రూపాయికి ఒక కథ ఉంది. మీది తెలుసుకోండి."],
+        landDesc: ["“Small spends add up quietly. Track them, and you decide where your money goes.” SpendWise is the smart expense tracker made for students.", "SpendWise विद्यार्थियों के लिए खर्च और बजट का हिसाब रखने वाला स्मार्ट ऐप है।", "SpendWise طلبہ کے لیے خرچ اور بجٹ کا حساب رکھنے والی اسمارٹ ایپ ہے۔", "SpendWise విద్యార్థుల కోసం ఖర్చులు మరియు బడ్జెట్ లెక్కించే స్మార్ట్ యాప్."],
+        openBtn: ["Open SpendWise →", "SpendWise खोलें →", "SpendWise کھولیں ←", "SpendWise తెరవండి →"],
+        calcTitle: ["Try it: your month", "अपना महीना जाँचें", "اپنا مہینہ جانچیں", "మీ నెల లెక్కించండి"],
+        pocket: ["Pocket money ₹", "जेब खर्च ₹", "جیب خرچ ₹", "పాకెట్ మనీ ₹"],
+        food: ["Food ₹", "खाना ₹", "کھانا ₹", "ఆహారం ₹"],
+        travel: ["Travel ₹", "यात्रा ₹", "سفر ₹", "ప్రయాణం ₹"],
+        fun: ["Fun ₹", "मस्ती ₹", "تفریح ₹", "వినోదం ₹"],
+        leftSave: ["Left to save: ", "बचत होगी: ", "بچت ہوگی: ", "మిగిలేది: "],
+        overBy: ["Over budget by: ", "बजट से ज़्यादा: ", "بجٹ سے زیادہ: ", "బడ్జెట్ కంటే ఎక్కువ: "],
+        p1Title: ["📊 Spend with a plan", "📊 प्लान से खर्च", "📊 منصوبے سے خرچ", "📊 ప్రణాళికతో ఖర్చు"],
+        p1Desc: ["Get automatic alerts at 80% and 100% of your monthly budget.", "महीने के बजट के 80% और 100% पर अलर्ट पाएं।", "ماہانہ بجٹ کے 80% اور 100% پر الرٹ پائیں۔", "నెల బడ్జెట్‌లో 80%, 100% వద్ద అలర్ట్ పొందండి."],
+        p2Title: ["🍩 See the pattern", "🍩 पैटर्न देखें", "🍩 پیٹرن دیکھیں", "🍩 ఖర్చుల తీరు చూడండి"],
+        p2Desc: ["Spot your biggest expense category at a glance with charts.", "चार्ट से अपना सबसे बड़ा खर्च तुरंत देखें।", "چارٹ سے اپنا سب سے بڑا خرچ فوراً دیکھیں۔", "చార్ట్‌లతో మీ పెద్ద ఖర్చును వెంటనే చూడండి."],
+        p3Title: ["🔒 Private by default", "🔒 पूरी तरह प्राइवेट", "🔒 مکمل طور پر نجی", "🔒 పూర్తిగా ప్రైవేట్"],
+        p3Desc: ["All transactions stay inside your browser (localStorage).", "सारा डेटा आपके ब्राउज़र में ही सुरक्षित रहता है।", "سارا ڈیٹا آپ کے براؤزر میں ہی محفوظ رہتا ہے۔", "డేటా మొత్తం మీ బ్రౌజర్‌లోనే భద్రంగా ఉంటుంది."]
+      };
+
+      let lang = "en";
+      try { lang = localStorage.getItem("sw_lang") || "en"; } catch {}
+      if (!LANGS.includes(lang)) lang = "en";
+
+      const tr = (k) => D[k][Math.max(0, LANGS.indexOf(lang))];
+
+      function calc() {
+        const inc = Number($("cIn").value) || 0;
+        const spent = [...document.querySelectorAll(".cx")].reduce((s, e) => s + (Number(e.value) || 0), 0);
+        const left = inc - spent;
+        const out = $("calcOut");
+        out.classList.toggle("over", left < 0);
+        out.textContent = left >= 0
+          ? tr("leftSave") + "₹" + left.toLocaleString("en-IN")
+          : tr("overBy") + "₹" + (-left).toLocaleString("en-IN");
+      }
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+        $("landLang").value = lang;
+
+        $("landTitle").textContent = tr("landTitle");
+        $("landDesc").textContent = tr("landDesc");
+        $("openAppBtn").textContent = tr("openBtn");
+        $("calcTitle").textContent = tr("calcTitle");
+        $("lblPocket").textContent = tr("pocket");
+        $("lblFood").textContent = tr("food");
+        $("lblTravel").textContent = tr("travel");
+        $("lblFun").textContent = tr("fun");
+        $("p1Title").textContent = tr("p1Title");
+        $("p1Desc").textContent = tr("p1Desc");
+        $("p2Title").textContent = tr("p2Title");
+        $("p2Desc").textContent = tr("p2Desc");
+        $("p3Title").textContent = tr("p3Title");
+        $("p3Desc").textContent = tr("p3Desc");
+        calc();
+      }
+
+      $("landLang").onchange = (e) => {
+        lang = e.target.value;
+        try { localStorage.setItem("sw_lang", lang); } catch {}
+        applyLang();
+      };
+      $("cIn").addEventListener("input", calc);
+      document.querySelectorAll(".cx").forEach((el) => el.addEventListener("input", calc));
+
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
